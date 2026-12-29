@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import org.lwjgl.glfw.GLFW;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 
 public final class Client implements ClientModInitializer {
     public static boolean enabled(int i) { return Native.enabled(i); }
@@ -22,6 +23,7 @@ public final class Client implements ClientModInitializer {
             }
         });
         HudRenderCallback.EVENT.register((ctx,tick)->drawHud(ctx,MinecraftClient.getInstance()));
+        WorldRenderEvents.AFTER_ENTITIES.register(Features::renderWorld);
     }
     private static boolean key(long window,int code){return GLFW.glfwGetKey(window,code)==GLFW.GLFW_PRESS;}
     private static void drawHud(DrawContext ctx,MinecraftClient c){

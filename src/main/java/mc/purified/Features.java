@@ -4,6 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexRendering;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.util.math.Box;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ItemEntity;
@@ -20,13 +25,14 @@ import net.minecraft.block.Blocks;
 public final class Features {
     private static final List<BlockPos> ores = new ArrayList<>();
     private static final List<String> marked = new ArrayList<>();
+    private static final List<BlockPos> markedPositions = new ArrayList<>();
     private static int scanTicks, fishDelay;
     private static boolean hadBobber, reelSent, autoWalkApplied;
     private static double oldGamma = Double.NaN;
     private Features() {}
 
     public static void tick(MinecraftClient c) {
-        if (c.player == null || c.world == null) { ores.clear(); marked.clear(); return; }
+        if (c.player == null || c.world == null) { ores.clear(); marked.clear(); markedPositions.clear(); return; }
         var p=c.player;
         if (Client.enabled(0)) p.setSprinting(p.input.movementForward > 0 && !p.isSneaking());
         if (Client.enabled(1) && p.isOnGround() && p.input.movementForward > 0) p.jump();
@@ -103,7 +109,7 @@ public final class Features {
 
     private static boolean anyBlockEsp(){ for(int i=16;i<=21;i++)if(Client.enabled(i))return true; return false; }
     private static void scan(MinecraftClient c) {
-        ores.clear(); marked.clear();
+        ores.clear(); marked.clear(); markedPositions.clear();
         BlockPos p=c.player.getBlockPos();
         BlockPos.Mutable m=new BlockPos.Mutable();
         for(int x=p.getX()-12;x<=p.getX()+12;x++)for(int y=p.getY()-8;y<=p.getY()+8;y++)for(int z=p.getZ()-12;z<=p.getZ()+12;z++){
@@ -121,7 +127,7 @@ public final class Features {
                 ||(Client.enabled(17)&&s.isOf(Blocks.SPAWNER))||(Client.enabled(18)&&s.isOf(Blocks.ENDER_CHEST))
                 ||(Client.enabled(19)&&name.contains("bed"))||(Client.enabled(20)&&(s.isOf(Blocks.NETHER_PORTAL)||s.isOf(Blocks.END_PORTAL)))
                 ||(Client.enabled(21)&&name.contains("shulker_box"));
-            if(mark)marked.add(name+" "+x+" "+y+" "+z);
+            if(mark){marked.add(name+" "+x+" "+y+" "+z);markedPositions.add(m.toImmutable());}
         }
     }
 
@@ -146,4 +152,34 @@ public final class Features {
         if(Client.enabled(23))for(BlockPos pos:ores){ctx.drawTextWithShadow(c.textRenderer,"ore "+pos.getX()+" "+pos.getY()+" "+pos.getZ(),6,y,0xFFFFD34E);y+=10;if(y>c.getWindow().getScaledHeight()-12)break;}
         if(anyBlockEsp())for(String s:marked){ctx.drawTextWithShadow(c.textRenderer,s,6,y,0xFFB58CFF);y+=10;if(y>c.getWindow().getScaledHeight()-12)break;}
     }
+
+    public static void renderWorld(WorldRenderContext context) {
+        MinecraftClient c=MinecraftClient.getInstance();
+        if(c.player==null||c.world==null||context.matrixStack()==null||context.consumers()==null)return;
+        var camera=context.camera().getPos();
+        var matrices=context.matrixStack();
+        VertexConsumer lines=context.consumers().getBuffer(RenderLayer.getLines());
+        for(Entity e:c.world.getEntities()){
+            if(e==c.player||!e.isAlive()||e.squaredDistanceTo(c.player)>64*64)continue;
+            boolean match=Client.enabled(22)||(e instanceof PlayerEntity&&Client.enabled(9))
+                ||(e instanceof LivingEntity&&!(e instanceof PlayerEntity)&&Client.enabled(10))
+                ||(e instanceof ItemEntity&&Client.enabled(11))||Client.enabled(12)
+                ||Client.enabled(13)||Client.enabled(14)||Client.enabled(15);
+            if(!match)continue;
+            float red=e instanceof PlayerEntity?0.20f:e instanceof LivingEntity?1.0f:0.72f;
+            float green=e instanceof PlayerEntity?0.82f:0.58f;
+            float blue=e instanceof PlayerEntity?0.95f:0.25f;
+            Box box=e.getBoundingBox().offset(-camera.x,-camera.y,-camera.z);
+            VertexRendering.drawBox(matrices,lines,box,red,green,blue,1.0f);
+        }
+        if(Client.enabled(23))for(BlockPos pos:ores){
+            Box box=new Box(pos).offset(-camera.x,-camera.y,-camera.z);
+            VertexRendering.drawBox(matrices,lines,box,1.0f,0.82f,0.20f,1.0f);
+        }
+        if(anyBlockEsp())for(BlockPos pos:markedPositions){
+            Box box=new Box(pos).offset(-camera.x,-camera.y,-camera.z);
+            VertexRendering.drawBox(matrices,lines,box,0.70f,0.55f,1.0f,1.0f);
+        }
+    }
+
 }
