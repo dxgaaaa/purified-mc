@@ -32,7 +32,7 @@ public final class Client implements ClientModInitializer {
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
         int leftY = 6, rightY = 6;
         for (int i = 0; i < Modules.ALL.length; i++) {
-            if (!Native.enabled(i) || i < 29) continue;
+            if (!Native.enabled(i) || !Modules.ALL[i].category().equals("qol")) continue;
             String value = Modules.value(i, mc);
             if (value == null) continue;
             String line = Modules.ALL[i].name() + ": " + value;

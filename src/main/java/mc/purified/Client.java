@@ -30,7 +30,7 @@ public final class Client implements ClientModInitializer {
         if(c.player==null||c.world==null||c.options.hudHidden)return;
         int y=5;
         for(int i=29;i<Modules.ALL.length;i++){
-            if(!Native.enabled(i))continue;
+            if(!Native.enabled(i)||!Modules.ALL[i].category().equals("qol"))continue;
             String value=Modules.value(i,c); if(value==null)continue;
             String line=Modules.ALL[i].name()+": "+value;
             ctx.fill(3,y-1,c.textRenderer.getWidth(line)+9,y+10,0xB0181B22);
