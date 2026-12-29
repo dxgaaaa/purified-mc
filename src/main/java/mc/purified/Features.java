@@ -107,7 +107,7 @@ public final class Features {
         }
     }
 
-    private static boolean anyBlockEsp(){ for(int i=16;i<=21;i++)if(Client.enabled(i))return true; return false; }
+    private static boolean anyBlockEsp(){ for(int i=16;i<=21;i++)if(Client.enabled(i))return true; for(int i=53;i<64;i++)if(Client.enabled(i))return true; return false; }
     private static void scan(MinecraftClient c) {
         ores.clear(); marked.clear(); markedPositions.clear();
         BlockPos p=c.player.getBlockPos();
@@ -121,9 +121,17 @@ public final class Features {
                 ||s.isOf(Blocks.REDSTONE_ORE)||s.isOf(Blocks.DEEPSLATE_REDSTONE_ORE)
                 ||s.isOf(Blocks.LAPIS_ORE)||s.isOf(Blocks.DEEPSLATE_LAPIS_ORE)
                 ||s.isOf(Blocks.COPPER_ORE)||s.isOf(Blocks.DEEPSLATE_COPPER_ORE)
-                ||s.isOf(Blocks.COAL_ORE)||s.isOf(Blocks.DEEPSLATE_COAL_ORE)||s.isOf(Blocks.ANCIENT_DEBRIS))) ores.add(m.toImmutable());
+                ||s.isOf(Blocks.COAL_ORE)||s.isOf(Blocks.DEEPSLATE_COAL_ORE)||s.isOf(Blocks.ANCIENT_DEBRIS)||s.isOf(Blocks.NETHER_QUARTZ_ORE)||s.isOf(Blocks.NETHER_GOLD_ORE))) ores.add(m.toImmutable());
             String name=s.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT);
-            boolean mark=(Client.enabled(16)&&(s.isOf(Blocks.CHEST)||s.isOf(Blocks.TRAPPED_CHEST)))
+            boolean mark=(Client.enabled(53)&&s.isOf(Blocks.OBSIDIAN))
+                ||(Client.enabled(54)&&s.isOf(Blocks.BEDROCK))||(Client.enabled(55)&&s.isOf(Blocks.CLAY))
+                ||(Client.enabled(56)&&(s.isOf(Blocks.SAND)||s.isOf(Blocks.RED_SAND)))
+                ||(Client.enabled(57)&&s.isOf(Blocks.GRAVEL))
+                ||(Client.enabled(58)&&(s.isOf(Blocks.ICE)||s.isOf(Blocks.PACKED_ICE)||s.isOf(Blocks.BLUE_ICE)))
+                ||(Client.enabled(59)&&s.isOf(Blocks.SLIME_BLOCK))||(Client.enabled(60)&&s.isOf(Blocks.HONEY_BLOCK))
+                ||(Client.enabled(61)&&s.isOf(Blocks.BEACON))
+                ||(Client.enabled(62)&&(s.isOf(Blocks.FURNACE)||s.isOf(Blocks.BLAST_FURNACE)||s.isOf(Blocks.SMOKER)))
+                ||(Client.enabled(63)&&s.isOf(Blocks.HOPPER))||(Client.enabled(16)&&(s.isOf(Blocks.CHEST)||s.isOf(Blocks.TRAPPED_CHEST)))
                 ||(Client.enabled(17)&&s.isOf(Blocks.SPAWNER))||(Client.enabled(18)&&s.isOf(Blocks.ENDER_CHEST))
                 ||(Client.enabled(19)&&name.contains("bed"))||(Client.enabled(20)&&(s.isOf(Blocks.NETHER_PORTAL)||s.isOf(Blocks.END_PORTAL)))
                 ||(Client.enabled(21)&&name.contains("shulker_box"));
@@ -149,8 +157,21 @@ public final class Features {
                 if(y>c.getWindow().getScaledHeight()-12)break;
             }
         }
-        if(Client.enabled(23))for(BlockPos pos:ores){ctx.drawTextWithShadow(c.textRenderer,"ore "+pos.getX()+" "+pos.getY()+" "+pos.getZ(),6,y,0xFFFFD34E);y+=10;if(y>c.getWindow().getScaledHeight()-12)break;}
+        if(Client.enabled(23))for(BlockPos pos:ores){ctx.drawTextWithShadow(c.textRenderer,"ore "+pos.getX()+" "+pos.getY()+" "+pos.getZ(),6,y,oreColor(c.world.getBlockState(pos).getBlock()));y+=10;if(y>c.getWindow().getScaledHeight()-12)break;}
         if(anyBlockEsp())for(String s:marked){ctx.drawTextWithShadow(c.textRenderer,s,6,y,0xFFB58CFF);y+=10;if(y>c.getWindow().getScaledHeight()-12)break;}
+    }
+
+    private static int oreColor(net.minecraft.block.Block b) {
+        if(b==Blocks.DIAMOND_ORE||b==Blocks.DEEPSLATE_DIAMOND_ORE)return 0xFF55DDFF;
+        if(b==Blocks.EMERALD_ORE||b==Blocks.DEEPSLATE_EMERALD_ORE)return 0xFF35E879;
+        if(b==Blocks.REDSTONE_ORE||b==Blocks.DEEPSLATE_REDSTONE_ORE)return 0xFFFF4545;
+        if(b==Blocks.LAPIS_ORE||b==Blocks.DEEPSLATE_LAPIS_ORE)return 0xFF426BFF;
+        if(b==Blocks.GOLD_ORE||b==Blocks.DEEPSLATE_GOLD_ORE||b==Blocks.NETHER_GOLD_ORE)return 0xFFFFD34E;
+        if(b==Blocks.IRON_ORE||b==Blocks.DEEPSLATE_IRON_ORE)return 0xFFD9B49C;
+        if(b==Blocks.COPPER_ORE||b==Blocks.DEEPSLATE_COPPER_ORE)return 0xFFED8954;
+        if(b==Blocks.COAL_ORE||b==Blocks.DEEPSLATE_COAL_ORE)return 0xFF777777;
+        if(b==Blocks.NETHER_QUARTZ_ORE)return 0xFFF4E8DD;
+        return 0xFFAA705A;
     }
 
     public static void renderWorld(WorldRenderContext context) {
@@ -174,7 +195,8 @@ public final class Features {
         }
         if(Client.enabled(23))for(BlockPos pos:ores){
             Box box=new Box(pos).offset(-camera.x,-camera.y,-camera.z);
-            VertexRendering.drawBox(matrices,lines,box,1.0f,0.82f,0.20f,1.0f);
+            int color=oreColor(c.world.getBlockState(pos).getBlock());
+            VertexRendering.drawBox(matrices,lines,box,((color>>16)&255)/255f,((color>>8)&255)/255f,(color&255)/255f,1.0f);
         }
         if(anyBlockEsp())for(BlockPos pos:markedPositions){
             Box box=new Box(pos).offset(-camera.x,-camera.y,-camera.z);

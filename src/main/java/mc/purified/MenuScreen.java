@@ -21,20 +21,24 @@ public final class MenuScreen extends Screen {
         ctx.drawBorder(left,top,panelWidth,panelHeight,LINE);
         ctx.fill(left+1,top+1,left+panelWidth-1,top+25,PANEL);
         ctx.drawTextWithShadow(textRenderer,"purified-mc // client",left+9,top+8,ACCENT);
-        ctx.drawTextWithShadow(textRenderer,category.equals("cheat")?"CHEATS 29":"QOL 24",left+panelWidth-82,top+8,MUTED);
+        ctx.drawTextWithShadow(textRenderer,category.equals("cheat")?"CHEATS 40":"QOL 33",left+panelWidth-82,top+8,MUTED);
         tab(ctx,"cheat",8,mouseX,mouseY); tab(ctx,"qol",92,mouseX,mouseY);
-        int count=category.equals("cheat")?29:24, start=category.equals("cheat")?0:29;
+        int count=category.equals("cheat")?40:33;
         int rows=(count+1)/2; rowHeight=Math.max(12,Math.min(17,(panelHeight-72)/rows));
         for(int j=0;j<count;j++){
             int col=j/rows,row=j%rows;
             int x=left+10+col*((panelWidth-20)/2), y=top+52+row*rowHeight;
-            int index=start+j;
+            int index=indexOf(j);
             boolean hover=mouseX>=x-4&&mouseX<x+(panelWidth-20)/2-4&&mouseY>=y&&mouseY<y+rowHeight;
             if(hover)ctx.fill(x-4,y-1,x+(panelWidth-20)/2-5,y+rowHeight-1,PANEL);
             boolean on=Client.enabled(index);
             ctx.drawTextWithShadow(textRenderer,(on?"[on] ":"[off] ")+Modules.ALL[index].name(),x,y+1,on?ACCENT:TEXT);
         }
         ctx.drawTextWithShadow(textRenderer,"click module to toggle | right shift / r+s | esc",left+9,top+panelHeight-15,MUTED);
+    }
+
+    private int indexOf(int j){
+        return category.equals("cheat") ? (j<29?j:53+j-29) : (j<24?29+j:64+j-24);
     }
 
     private void tab(DrawContext ctx,String name,int offset,int mx,int my){
@@ -47,12 +51,12 @@ public final class MenuScreen extends Screen {
         if(button!=0)return super.mouseClicked(x,y,button);
         if(x>=left+8&&x<left+86&&y>=top+29&&y<top+46){category="cheat";return true;}
         if(x>=left+92&&x<left+170&&y>=top+29&&y<top+46){category="qol";return true;}
-        int count=category.equals("cheat")?29:24, start=category.equals("cheat")?0:29;
+        int count=category.equals("cheat")?40:33;
         int rows=(count+1)/2;
         if(y>=top+52&&y<top+52+rows*rowHeight&&x>=left+5&&x<left+panelWidth-5){
             int col=x<left+10+(panelWidth-20)/2?0:1;
             int row=(int)((y-top-52)/rowHeight), indexInList=col*rows+row;
-            if(indexInList<count){Client.toggle(start+indexInList);return true;}
+            if(indexInList<count){Client.toggle(indexOf(indexInList));return true;}
         }
         return super.mouseClicked(x,y,button);
     }

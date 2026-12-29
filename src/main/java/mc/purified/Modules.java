@@ -65,7 +65,27 @@ public final class Modules {
         new Entry("Pitch","qol","vertical rotation"),
         new Entry("World Time","qol","time of day"),
         new Entry("Weather","qol","current weather"),
-        new Entry("XP Level","qol","experience level")
+        new Entry("XP Level","qol","experience level"),
+        new Entry("Obsidian ESP","cheat","highlight nearby obsidian blocks"),
+        new Entry("Bedrock ESP","cheat","highlight nearby bedrock blocks"),
+        new Entry("Clay ESP","cheat","highlight nearby clay blocks"),
+        new Entry("Sand ESP","cheat","highlight nearby sand blocks"),
+        new Entry("Gravel ESP","cheat","highlight nearby gravel blocks"),
+        new Entry("Ice ESP","cheat","highlight nearby ice blocks"),
+        new Entry("Slime ESP","cheat","highlight nearby slime blocks"),
+        new Entry("Honey ESP","cheat","highlight nearby honey blocks"),
+        new Entry("Beacon ESP","cheat","highlight nearby beacon blocks"),
+        new Entry("Furnace ESP","cheat","highlight nearby furnace blocks"),
+        new Entry("Hopper ESP","cheat","highlight nearby hopper blocks"),
+        new Entry("Biome","qol","show biome information"),
+        new Entry("Selected Slot","qol","show selected slot information"),
+        new Entry("Hotbar Count","qol","show hotbar count information"),
+        new Entry("Item Durability","qol","show item durability information"),
+        new Entry("Max Health","qol","show max health information"),
+        new Entry("Max Food","qol","show max food information"),
+        new Entry("Vertical Speed","qol","show vertical speed information"),
+        new Entry("Eye Height","qol","show eye height information"),
+        new Entry("Block Light","qol","show block light information"),
     };
     private Modules() {}
 
@@ -97,6 +117,15 @@ public final class Modules {
             case 50 -> Long.toString(Math.floorMod(c.world.getTimeOfDay(),24000L));
             case 51 -> c.world.isThundering()?"thunder":c.world.isRaining()?"rain":"clear";
             case 52 -> Integer.toString(p.experienceLevel);
+            case 64 -> c.world.getBiome(p.getBlockPos()).getKey().map(k -> k.getValue().toString()).orElse("unknown");
+            case 65 -> Integer.toString(p.getInventory().selectedSlot + 1);
+            case 66 -> Integer.toString(p.getMainHandStack().getCount());
+            case 67 -> Integer.toString(p.getMainHandStack().getMaxDamage() - p.getMainHandStack().getDamage());
+            case 68 -> Float.toString(p.getMaxHealth());
+            case 69 -> "20";
+            case 70 -> String.format(Locale.ROOT, "%.3f", p.getVelocity().y);
+            case 71 -> String.format(Locale.ROOT, "%.2f", p.getEyeY() - p.getY());
+            case 72 -> Integer.toString(c.world.getLightLevel(net.minecraft.world.LightType.BLOCK, p.getBlockPos()));
             default -> null;
         };
     }
