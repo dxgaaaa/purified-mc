@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "purified_mc",
+  "version": "0.3.0",
+  "name": "purified-mc",
+  "environment": "client",
+  "entrypoints": { "client": ["mc.purified.Client"] },
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "26.3", "java": ">=25", "fabric-api": "*" }
+}

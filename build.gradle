@@ -1,0 +1,31 @@
+plugins {
+    id 'fabric-loom' version '1.9-SNAPSHOT'
+}
+version = '0.3.0'
+group = 'mc.purified'
+base { archivesName = 'purified-mc-1.21.4' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings 'net.fabricmc:yarn:1.21.4+build.8:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.10'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4'
+}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+def nativeDir = layout.buildDirectory.dir('generated/native')
+tasks.register('buildNative', Exec) {
+    workingDir 'native'
+    commandLine 'cargo', 'build', '--release'
+}
+tasks.register('stageNative', Copy) {
+    dependsOn 'buildNative'
+    def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+    def platform = os.contains('win') ? 'windows' : os.contains('mac') ? 'macos' : 'linux'
+    def cpu = (arch == 'amd64' || arch == 'x86_64') ? 'x86_64' : 'aarch64'
+    from('native/target/release') { include System.mapLibraryName('purified_native') }
+    into nativeDir.map { it.dir("native/${platform}-${cpu}") }
+}
+sourceSets.main.resources.srcDir(nativeDir)
+tasks.named('processResources') { dependsOn 'stageNative' }

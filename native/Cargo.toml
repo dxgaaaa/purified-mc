@@ -1,0 +1,7 @@
+[package]
+name = "purified_native"
+version = "0.2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]

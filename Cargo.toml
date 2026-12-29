@@ -1,0 +1,7 @@
+[package]
+name = "purified-mc"
+version = "0.1.0"
+edition = "2024"
+description = "Purified Minecraft client project"
+
+[dependencies]

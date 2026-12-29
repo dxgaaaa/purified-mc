@@ -1,0 +1,38 @@
+name: fabric builds
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        target: ['1.21.4', '26.3']
+        include:
+          - target: '1.21.4'
+            java: '21'
+            gradle: '8.12'
+            project: '.'
+          - target: '26.3'
+            java: '25'
+            gradle: '9.7.1'
+            project: 'v26'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle }}
+      - run: cargo test --manifest-path native/Cargo.toml
+      - run: gradle -p ${{ matrix.project }} build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purified-mc-${{ matrix.target }}-${{ matrix.os }}
+          path: ${{ matrix.project }}/build/libs/*.jar
