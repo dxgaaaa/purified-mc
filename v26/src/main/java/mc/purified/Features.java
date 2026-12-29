@@ -220,6 +220,16 @@ public final class Features {
         graphics.text(mc.font, label, left, Math.max(1, top - 10), color);
     }
 
+    private static boolean autoWalkApplied;
+
+    private static boolean isFood(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(Items.BREAD) || stack.is(Items.COOKED_BEEF) || stack.is(Items.COOKED_PORKCHOP)
+            || stack.is(Items.COOKED_CHICKEN) || stack.is(Items.COOKED_MUTTON)
+            || stack.is(Items.COOKED_COD) || stack.is(Items.COOKED_SALMON)
+            || stack.is(Items.BAKED_POTATO) || stack.is(Items.GOLDEN_CARROT)
+            || stack.is(Items.APPLE) || stack.is(Items.GOLDEN_APPLE);
+    }
+
     private static void tickPlayerFeatures(Minecraft mc) {
         var p = mc.player;
         if (Native.enabled(0)) p.setSprinting(p.zza > 0.0F && !p.isShiftKeyDown());
@@ -228,19 +238,19 @@ public final class Features {
         if (Native.enabled(3)) mc.options.gamma().set(16.0);
         if (Native.enabled(4) && mc.gameMode != null && mc.gui.screen() == null
                 && p.getFoodData().needsFood() && p.tickCount % 30 == 0) {
-            InteractionHand hand = p.getMainHandItem().isEdible() ? InteractionHand.MAIN_HAND
-                : p.getOffhandItem().isEdible() ? InteractionHand.OFF_HAND : null;
+            InteractionHand hand = isFood(p.getMainHandItem()) ? InteractionHand.MAIN_HAND
+                : isFood(p.getOffhandItem()) ? InteractionHand.OFF_HAND : null;
             if (hand != null) mc.gameMode.useItem(p, hand);
         }
         if (Native.enabled(5) && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
             BlockState state = mc.level.getBlockState(hit.getBlockPos());
-            int best = p.getInventory().selected;
+            int best = p.getInventory().getSelectedSlot();
             float bestSpeed = 1.0F;
             for (int slot = 0; slot < 9; slot++) {
                 float speed = p.getInventory().getItem(slot).getDestroySpeed(state);
                 if (speed > bestSpeed) { bestSpeed = speed; best = slot; }
             }
-            p.getInventory().selected = best;
+            p.getInventory().setSelectedSlot(best);
         }
         if (Native.enabled(6) && mc.gameMode != null
                 && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
@@ -248,25 +258,25 @@ public final class Features {
             mc.gameMode.attack(p, hit.getEntity());
             p.resetAttackStrengthTicker();
         }
-        if (Native.enabled(7) && mc.options.keyUse.isDown() && p.getOffhandItem().is(Items.SHIELD))
-            p.startUsingItem(InteractionHand.OFF_HAND);
+        if (Native.enabled(7) && p.getHealth() <= 8.0F && p.getOffhandItem().is(Items.SHIELD)
+                && !p.isUsingItem()) p.startUsingItem(InteractionHand.OFF_HAND);
         if (Native.enabled(8) && p.isOnFire()) p.clearFire();
         if (Native.enabled(25) && p.isDeadOrDying() && mc.getConnection() != null) p.respawn();
         if (Native.enabled(26) && p.isInWater()) p.setSprinting(true);
         if (Native.enabled(27) && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity && mc.gameMode != null
                 && p.getAttackStrengthScale(0.5F) >= 1.0F) {
-            int best = p.getInventory().selected;
+            int best = p.getInventory().getSelectedSlot();
             float bestSpeed = -1.0F;
             for (int slot = 0; slot < 9; slot++) {
                 float speed = p.getInventory().getItem(slot).getDestroySpeed(
                     mc.level.getBlockState(p.blockPosition()));
                 if (speed > bestSpeed) { bestSpeed = speed; best = slot; }
             }
-            p.getInventory().selected = best;
+            p.getInventory().setSelectedSlot(best);
         }
-        if (Native.enabled(28)) mc.options.keyUp.setDown(true);
-        else mc.options.keyUp.setDown(false);
+        if (Native.enabled(28)) { mc.options.keyUp.setDown(true); autoWalkApplied = true; }
+        else if (autoWalkApplied) { mc.options.keyUp.setDown(false); autoWalkApplied = false; }
     }
 
     private static boolean hasEntityEsp() {
