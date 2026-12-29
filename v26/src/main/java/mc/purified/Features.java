@@ -221,6 +221,7 @@ public final class Features {
     }
 
     private static boolean autoWalkApplied;
+    private static double oldGamma = Double.NaN;
 
     private static boolean isFood(net.minecraft.world.item.ItemStack stack) {
         return stack.is(Items.BREAD) || stack.is(Items.COOKED_BEEF) || stack.is(Items.COOKED_PORKCHOP)
@@ -235,7 +236,8 @@ public final class Features {
         if (Native.enabled(0)) p.setSprinting(p.zza > 0.0F && !p.isShiftKeyDown());
         if (Native.enabled(1) && p.onGround() && p.zza > 0.0F) p.jumpFromGround();
         if (Native.enabled(2)) p.fallDistance = 0.0F;
-        if (Native.enabled(3)) mc.options.gamma().set(16.0);
+        if (Native.enabled(3)) { if (Double.isNaN(oldGamma)) oldGamma=mc.options.gamma().get(); mc.options.gamma().set(16.0); }
+        else if (!Double.isNaN(oldGamma)) { mc.options.gamma().set(oldGamma); oldGamma=Double.NaN; }
         if (Native.enabled(4) && mc.gameMode != null && mc.gui.screen() == null
                 && p.getFoodData().needsFood() && p.tickCount % 30 == 0) {
             InteractionHand hand = isFood(p.getMainHandItem()) ? InteractionHand.MAIN_HAND

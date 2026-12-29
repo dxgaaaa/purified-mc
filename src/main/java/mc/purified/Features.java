@@ -21,7 +21,8 @@ public final class Features {
     private static final List<BlockPos> ores = new ArrayList<>();
     private static final List<String> marked = new ArrayList<>();
     private static int scanTicks, fishDelay;
-    private static boolean hadBobber, reelSent;
+    private static boolean hadBobber, reelSent, autoWalkApplied;
+    private static double oldGamma = Double.NaN;
     private Features() {}
 
     public static void tick(MinecraftClient c) {
@@ -30,7 +31,8 @@ public final class Features {
         if (Client.enabled(0)) p.setSprinting(p.input.movementForward > 0 && !p.isSneaking());
         if (Client.enabled(1) && p.isOnGround() && p.input.movementForward > 0) p.jump();
         if (Client.enabled(2)) p.fallDistance=0;
-        if (Client.enabled(3)) c.options.getGamma().setValue(16.0);
+        if (Client.enabled(3)) { if (Double.isNaN(oldGamma)) oldGamma=c.options.getGamma().getValue(); c.options.getGamma().setValue(16.0); }
+        else if (!Double.isNaN(oldGamma)) { c.options.getGamma().setValue(oldGamma); oldGamma=Double.NaN; }
         if (Client.enabled(4) && p.getHungerManager().getFoodLevel() <= 15 && c.interactionManager != null && p.age%30==0) {
             Hand h = edible(p.getMainHandStack()) ? Hand.MAIN_HAND : edible(p.getOffHandStack()) ? Hand.OFF_HAND : null;
             if (h != null) c.interactionManager.interactItem(p,h);
@@ -44,8 +46,8 @@ public final class Features {
         if (Client.enabled(6) && c.crosshairTarget instanceof EntityHitResult hit && c.interactionManager!=null && p.getAttackCooldownProgress(0.5f)>=1.0f) {
             c.interactionManager.attackEntity(p,hit.getEntity()); p.resetLastAttackedTicks();
         }
-        if (Client.enabled(7) && c.options.useKey.isPressed() && p.getOffHandStack().isOf(Items.SHIELD) && c.interactionManager!=null)
-            c.interactionManager.interactItem(p,Hand.OFF_HAND);
+        if (Client.enabled(7) && p.getHealth() <= 8.0F && p.getOffHandStack().isOf(Items.SHIELD)
+                && !p.isUsingItem() && c.interactionManager!=null) c.interactionManager.interactItem(p,Hand.OFF_HAND);
         if (Client.enabled(8) && p.isOnFire()) p.extinguish();
         if (Client.enabled(25) && p.isDead() && c.getNetworkHandler()!=null) p.requestRespawn();
         if (Client.enabled(26) && p.isTouchingWater()) p.setSprinting(true);
@@ -54,7 +56,8 @@ public final class Features {
             for(int i=0;i<9;i++){ float s=p.getInventory().getStack(i).getMiningSpeedMultiplier(c.world.getBlockState(p.getBlockPos())); if(s>speed){speed=s;best=i;} }
             p.getInventory().selectedSlot=best;
         }
-        c.options.forwardKey.setPressed(Client.enabled(28));
+        if (Client.enabled(28)) { c.options.forwardKey.setPressed(true); autoWalkApplied=true; }
+        else if (autoWalkApplied) { c.options.forwardKey.setPressed(false); autoWalkApplied=false; }
 
         if (Client.enabled(23) || anyBlockEsp()) {
             if (++scanTicks >= 15) { scanTicks=0; scan(c); }
@@ -120,9 +123,10 @@ public final class Features {
                 if(e==c.player||!e.isAlive()||e.squaredDistanceTo(c.player)>64*64)continue;
                 boolean match=Client.enabled(22)||(e instanceof PlayerEntity&&Client.enabled(9))
                     ||(e instanceof LivingEntity&&!(e instanceof PlayerEntity)&&Client.enabled(10))
-                    ||(e instanceof ItemEntity&&Client.enabled(11));
+                    ||(e instanceof ItemEntity&&Client.enabled(11)) || Client.enabled(12)
+                    || Client.enabled(13) || Client.enabled(14) || Client.enabled(15);
                 if(!match)continue;
-                String label=e.getName().getString();
+                String label=(Client.enabled(12)?"→ ":"")+e.getName().getString();
                 if(Client.enabled(14)&&e instanceof LivingEntity l)label+=" "+String.format(java.util.Locale.ROOT,"%.1f hp",l.getHealth());
                 if(Client.enabled(15))label+=" "+String.format(java.util.Locale.ROOT,"%.1fm",e.distanceTo(c.player));
                 ctx.drawTextWithShadow(c.textRenderer,label,6,y,0xFF55DDEE); y+=10;
