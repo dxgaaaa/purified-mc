@@ -18,9 +18,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class Features {
-    private static final int ENTITY_ESP = 50;
-    private static final int ORE_ESP = 51;
-    private static final int AUTO_FISH = 52;
+    private static final int ENTITY_ESP = 22;
+    private static final int ORE_ESP = 23;
+    private static final int AUTO_FISH = 24;
     private static final int ESP_RANGE = 64;
     private static final int ORE_RANGE = 12;
     private static final int ORE_HEIGHT = 8;
@@ -38,6 +38,8 @@ public final class Features {
     );
 
     private static final List<BlockPos> visibleOres = new ArrayList<>();
+    private static final List<BlockPos> visibleBlocks = new ArrayList<>();
+    private static int blockScanCounter;
     private static int tickCounter;
     private static int recastDelay;
     private static boolean autoFishWasEnabled;
@@ -49,9 +51,12 @@ public final class Features {
     public static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null) {
             visibleOres.clear();
+            visibleBlocks.clear();
             resetFishing();
             return;
         }
+
+        tickPlayerFeatures(mc);
 
         if (Native.enabled(ORE_ESP)) {
             if (++tickCounter >= 10) {
@@ -62,6 +67,10 @@ public final class Features {
             tickCounter = 0;
             visibleOres.clear();
         }
+
+        if (hasBlockEsp()) {
+            if (++blockScanCounter >= 20) { blockScanCounter = 0; scanMarkedBlocks(mc); }
+        } else { visibleBlocks.clear(); blockScanCounter = 0; }
 
         if (Native.enabled(AUTO_FISH)) tickAutoFish(mc);
         else resetFishing();
@@ -145,18 +154,26 @@ public final class Features {
 
     public static void draw(GuiGraphicsExtractor graphics, Minecraft mc) {
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
-        if (Native.enabled(ENTITY_ESP)) drawEntities(graphics, mc);
+        if (hasEntityEsp()) drawEntities(graphics, mc);
         if (Native.enabled(ORE_ESP)) drawOres(graphics, mc);
+        if (hasBlockEsp()) drawMarkedBlocks(graphics, mc);
     }
 
     private static void drawEntities(GuiGraphicsExtractor graphics, Minecraft mc) {
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (entity == mc.player || !entity.isAlive()
-                    || entity.distanceTo(mc.player) > ESP_RANGE) continue;
+                    || entity.distanceTo(mc.player) > ESP_RANGE || !entityMatches(entity)) continue;
             AABB box = entity.getBoundingBox();
             int color = entity instanceof Player ? 0xFF55DDEE
                 : entity instanceof LivingEntity ? 0xFFFFB45C : 0xFFB8F5D1;
-            drawBox(graphics, mc, box, color, entity.getName().getString());
+            String label = entity.getName().getString();
+            if (Native.enabled(14) && entity instanceof LivingEntity living)
+                label += " " + String.format(java.util.Locale.ROOT, "%.1f hp", living.getHealth());
+            if (Native.enabled(15))
+                label += " " + String.format(java.util.Locale.ROOT, "%.1fm", entity.distanceTo(mc.player));
+            if (!Native.enabled(13) && !Native.enabled(14) && !Native.enabled(15)) label = "";
+            drawBox(graphics, mc, box, color, label);
+            if (Native.enabled(12)) drawMarker(graphics, mc, box, color);
         }
     }
 
@@ -202,4 +219,110 @@ public final class Features {
         graphics.outline(left, top, right - left, bottom - top, color);
         graphics.text(mc.font, label, left, Math.max(1, top - 10), color);
     }
+
+    private static void tickPlayerFeatures(Minecraft mc) {
+        var p = mc.player;
+        if (Native.enabled(0)) p.setSprinting(p.zza > 0.0F && !p.isShiftKeyDown());
+        if (Native.enabled(1) && p.onGround() && p.zza > 0.0F) p.jumpFromGround();
+        if (Native.enabled(2)) p.fallDistance = 0.0F;
+        if (Native.enabled(3)) mc.options.gamma().set(16.0);
+        if (Native.enabled(4) && mc.gameMode != null && mc.gui.screen() == null
+                && p.getFoodData().needsFood() && p.tickCount % 30 == 0) {
+            InteractionHand hand = p.getMainHandItem().isEdible() ? InteractionHand.MAIN_HAND
+                : p.getOffhandItem().isEdible() ? InteractionHand.OFF_HAND : null;
+            if (hand != null) mc.gameMode.useItem(p, hand);
+        }
+        if (Native.enabled(5) && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit) {
+            BlockState state = mc.level.getBlockState(hit.getBlockPos());
+            int best = p.getInventory().selected;
+            float bestSpeed = 1.0F;
+            for (int slot = 0; slot < 9; slot++) {
+                float speed = p.getInventory().getItem(slot).getDestroySpeed(state);
+                if (speed > bestSpeed) { bestSpeed = speed; best = slot; }
+            }
+            p.getInventory().selected = best;
+        }
+        if (Native.enabled(6) && mc.gameMode != null
+                && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && p.getAttackStrengthScale(0.5F) >= 1.0F) {
+            mc.gameMode.attack(p, hit.getEntity());
+            p.resetAttackStrengthTicker();
+        }
+        if (Native.enabled(7) && mc.options.keyUse.isDown() && p.getOffhandItem().is(Items.SHIELD))
+            p.startUsingItem(InteractionHand.OFF_HAND);
+        if (Native.enabled(8) && p.isOnFire()) p.clearFire();
+        if (Native.enabled(25) && p.isDeadOrDying() && mc.getConnection() != null) p.respawn();
+        if (Native.enabled(26) && p.isInWater()) p.setSprinting(true);
+        if (Native.enabled(27) && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity && mc.gameMode != null
+                && p.getAttackStrengthScale(0.5F) >= 1.0F) {
+            int best = p.getInventory().selected;
+            float bestSpeed = -1.0F;
+            for (int slot = 0; slot < 9; slot++) {
+                float speed = p.getInventory().getItem(slot).getDestroySpeed(
+                    mc.level.getBlockState(p.blockPosition()));
+                if (speed > bestSpeed) { bestSpeed = speed; best = slot; }
+            }
+            p.getInventory().selected = best;
+        }
+        if (Native.enabled(28)) mc.options.keyUp.setDown(true);
+        else mc.options.keyUp.setDown(false);
+    }
+
+    private static boolean hasEntityEsp() {
+        for (int i = 9; i <= 15; i++) if (Native.enabled(i)) return true;
+        return Native.enabled(ENTITY_ESP);
+    }
+
+    private static boolean entityMatches(Entity entity) {
+        if (Native.enabled(ENTITY_ESP)) return true;
+        if (entity instanceof Player && Native.enabled(9)) return true;
+        if (entity instanceof LivingEntity && !(entity instanceof Player) && Native.enabled(10)) return true;
+        if (entity instanceof net.minecraft.world.entity.item.ItemEntity && Native.enabled(11)) return true;
+        return Native.enabled(12) || Native.enabled(13) || Native.enabled(14) || Native.enabled(15);
+    }
+
+    private static void drawMarker(GuiGraphicsExtractor g, Minecraft mc, AABB box, int color) {
+        Vec3 point = mc.gameRenderer.projectPointToScreen(box.getCenter());
+        if (point.z < -1.0 || point.z > 1.0) return;
+        int x = (int)((point.x + 1.0) * 0.5 * g.guiWidth());
+        int y = (int)((1.0 - point.y) * 0.5 * g.guiHeight());
+        g.fill(x - 1, y - 1, x + 2, y + 2, color);
+    }
+
+    private static boolean hasBlockEsp() {
+        for (int i = 16; i <= 21; i++) if (Native.enabled(i)) return true;
+        return false;
+    }
+
+    private static void scanMarkedBlocks(Minecraft mc) {
+        visibleBlocks.clear();
+        int px = mc.player.getBlockX(), py = mc.player.getBlockY(), pz = mc.player.getBlockZ();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int x = px - 12; x <= px + 12; x++)
+            for (int y = py - 8; y <= py + 8; y++)
+                for (int z = pz - 12; z <= pz + 12; z++) {
+                    cursor.set(x, y, z);
+                    if (isMarkedBlock(mc.level.getBlockState(cursor))) visibleBlocks.add(cursor.immutable());
+                }
+    }
+
+    private static boolean isMarkedBlock(BlockState state) {
+        String name = state.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT);
+        return (Native.enabled(16) && (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST)))
+            || (Native.enabled(17) && state.is(Blocks.SPAWNER))
+            || (Native.enabled(18) && state.is(Blocks.ENDER_CHEST))
+            || (Native.enabled(19) && name.contains("bed"))
+            || (Native.enabled(20) && (state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_PORTAL)))
+            || (Native.enabled(21) && name.contains("shulker_box"));
+    }
+
+    private static void drawMarkedBlocks(GuiGraphicsExtractor g, Minecraft mc) {
+        for (BlockPos pos : visibleBlocks) {
+            AABB box = new AABB(pos.getX(), pos.getY(), pos.getZ(),
+                pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
+            drawBox(g, mc, box, 0xFFB58CFF, mc.level.getBlockState(pos).getBlock().getName().getString());
+        }
+    }
+
 }

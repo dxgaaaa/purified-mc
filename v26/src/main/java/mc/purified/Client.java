@@ -1,18 +1,17 @@
 package mc.purified;
 
+import java.nio.ByteBuffer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.sdl.SDLKeyboard;
-import java.nio.ByteBuffer;
 
 public final class Client implements ClientModInitializer {
     static boolean key(int scancode) {
         ByteBuffer keys = SDLKeyboard.SDL_GetKeyboardState();
-        return keys != null && scancode >= 0 && scancode < keys.limit()
-            && keys.get(scancode) != 0;
+        return keys != null && scancode >= 0 && scancode < keys.limit() && keys.get(scancode) != 0;
     }
 
     @Override public void onInitializeClient() {
@@ -24,25 +23,23 @@ public final class Client implements ClientModInitializer {
                 else if (mc.gui.screen() == null) mc.setScreenAndShow(new MenuScreen());
             }
         });
-        HudElementRegistry.addLast(
-            Identifier.fromNamespaceAndPath("purified_mc", "module_hud"),
-            (graphics, delta) -> drawHud(graphics)
-        );
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("purified_mc", "module_hud"),
+            (graphics, delta) -> drawHud(graphics));
     }
 
     private static void drawHud(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.gui.hud.isHidden()) return;
+        int leftY = 6, rightY = 6;
         for (int i = 0; i < Modules.ALL.length; i++) {
-            if (!Native.enabled(i)) continue;
+            if (!Native.enabled(i) || i < 29) continue;
             String value = Modules.value(i, mc);
             if (value == null) continue;
             String line = Modules.ALL[i].name() + ": " + value;
-            if (line.length() > 36) line = line.substring(0, 33) + "...";
-            int col = i < 26 ? 0 : 1;
-            int row = i < 26 ? i : i - 26;
-            int x = 5 + col * 255;
-            int y = 6 + row * 12;
+            if (line.length() > 38) line = line.substring(0, 35) + "...";
+            int x = i < 41 ? 5 : 260;
+            int y;
+            if (x == 5) { y = leftY; leftY += 12; } else { y = rightY; rightY += 12; }
             int width = mc.font.width(line);
             graphics.fill(x - 2, y - 2, x + width + 3, y + 10, 0xB0181B22);
             graphics.text(mc.font, line, x, y, 0xFFB8F5D1);
