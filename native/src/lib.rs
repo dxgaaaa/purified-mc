@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::ffi::c_void;
 
-const COUNT: usize = 53;
+const COUNT: usize = 73;
 
 struct State {
     keys: [bool; 3],
@@ -54,12 +54,12 @@ mod tests {
 
     #[test]
     fn module_count_is_fifty() {
-        assert_eq!(COUNT, 53);
+        assert_eq!(COUNT, 73);
     }
 
     #[test]
     fn invalid_indices_are_safe() {
         assert_eq!(Java_mc_purified_Native_toggle(std::ptr::null_mut(), std::ptr::null_mut(), -1), 0);
-        assert_eq!(Java_mc_purified_Native_enabled(std::ptr::null_mut(), std::ptr::null_mut(), 53), 0);
+        assert_eq!(Java_mc_purified_Native_enabled(std::ptr::null_mut(), std::ptr::null_mut(), 73), 0);
     }
 }

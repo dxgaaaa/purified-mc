@@ -186,8 +186,22 @@ public final class Features {
             String name = block.getName().getString();
             AABB box = new AABB(pos.getX(), pos.getY(), pos.getZ(),
                 pos.getX() + 1.0, pos.getY() + 1.0, pos.getZ() + 1.0);
-            drawBox(graphics, mc, box, 0xFFFFD34E, name);
+            drawBox(graphics, mc, box, oreColor(block), name);
         }
+    }
+
+    private static int oreColor(Block block) {
+        if (block == Blocks.DIAMOND_ORE || block == Blocks.DEEPSLATE_DIAMOND_ORE) return 0xFF55DDFF;
+        if (block == Blocks.EMERALD_ORE || block == Blocks.DEEPSLATE_EMERALD_ORE) return 0xFF35E879;
+        if (block == Blocks.REDSTONE_ORE || block == Blocks.DEEPSLATE_REDSTONE_ORE) return 0xFFFF4545;
+        if (block == Blocks.LAPIS_ORE || block == Blocks.DEEPSLATE_LAPIS_ORE) return 0xFF426BFF;
+        if (block == Blocks.GOLD_ORE || block == Blocks.DEEPSLATE_GOLD_ORE || block == Blocks.NETHER_GOLD_ORE) return 0xFFFFD34E;
+        if (block == Blocks.IRON_ORE || block == Blocks.DEEPSLATE_IRON_ORE) return 0xFFD9B49C;
+        if (block == Blocks.COPPER_ORE || block == Blocks.DEEPSLATE_COPPER_ORE) return 0xFFED8954;
+        if (block == Blocks.COAL_ORE || block == Blocks.DEEPSLATE_COAL_ORE) return 0xFF777777;
+        if (block == Blocks.NETHER_QUARTZ_ORE) return 0xFFF4E8DD;
+        if (block == Blocks.ANCIENT_DEBRIS) return 0xFFAA705A;
+        return 0xFFFFFFFF;
     }
 
     private static void drawBox(GuiGraphicsExtractor graphics, Minecraft mc,
@@ -313,6 +327,7 @@ public final class Features {
 
     private static boolean hasBlockEsp() {
         for (int i = 16; i <= 21; i++) if (Native.enabled(i)) return true;
+        for (int i = 53; i < 64; i++) if (Native.enabled(i)) return true;
         return false;
     }
 
@@ -330,6 +345,17 @@ public final class Features {
 
     private static boolean isMarkedBlock(BlockState state) {
         String name = state.getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT);
+        if (Native.enabled(53) && state.is(Blocks.OBSIDIAN)) return true;
+        if (Native.enabled(54) && state.is(Blocks.BEDROCK)) return true;
+        if (Native.enabled(55) && state.is(Blocks.CLAY)) return true;
+        if (Native.enabled(56) && (state.is(Blocks.SAND) || state.is(Blocks.RED_SAND))) return true;
+        if (Native.enabled(57) && state.is(Blocks.GRAVEL)) return true;
+        if (Native.enabled(58) && (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE))) return true;
+        if (Native.enabled(59) && state.is(Blocks.SLIME_BLOCK)) return true;
+        if (Native.enabled(60) && state.is(Blocks.HONEY_BLOCK)) return true;
+        if (Native.enabled(61) && state.is(Blocks.BEACON)) return true;
+        if (Native.enabled(62) && (state.is(Blocks.FURNACE) || state.is(Blocks.BLAST_FURNACE) || state.is(Blocks.SMOKER))) return true;
+        if (Native.enabled(63) && state.is(Blocks.HOPPER)) return true;
         return (Native.enabled(16) && (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST)))
             || (Native.enabled(17) && state.is(Blocks.SPAWNER))
             || (Native.enabled(18) && state.is(Blocks.ENDER_CHEST))
