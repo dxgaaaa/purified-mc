@@ -52,8 +52,8 @@ public final class Features {
         if (Client.enabled(25) && p.isDead() && c.getNetworkHandler()!=null) p.requestRespawn();
         if (Client.enabled(26) && p.isTouchingWater()) p.setSprinting(true);
         if (Client.enabled(27) && c.crosshairTarget instanceof EntityHitResult && p.getAttackCooldownProgress(0.5f)>=1.0f) {
-            int best=p.getInventory().selectedSlot; float speed=-1;
-            for(int i=0;i<9;i++){ float s=p.getInventory().getStack(i).getMiningSpeedMultiplier(c.world.getBlockState(p.getBlockPos())); if(s>speed){speed=s;best=i;} }
+            int best=p.getInventory().selectedSlot; int rank=weaponRank(p.getInventory().getStack(best));
+            for(int i=0;i<9;i++){ int r=weaponRank(p.getInventory().getStack(i)); if(r>rank){rank=r;best=i;} }
             p.getInventory().selectedSlot=best;
         }
         if (Client.enabled(28)) { c.options.forwardKey.setPressed(true); autoWalkApplied=true; }
@@ -63,6 +63,16 @@ public final class Features {
             if (++scanTicks >= 15) { scanTicks=0; scan(c); }
         } else { ores.clear(); marked.clear(); }
         if (Client.enabled(24)) fish(c); else { hadBobber=false; reelSent=false; fishDelay=0; }
+    }
+
+    private static int weaponRank(ItemStack s) {
+        if(s.isOf(Items.NETHERITE_SWORD))return 6;
+        if(s.isOf(Items.DIAMOND_SWORD))return 5;
+        if(s.isOf(Items.IRON_SWORD))return 4;
+        if(s.isOf(Items.GOLDEN_SWORD))return 3;
+        if(s.isOf(Items.STONE_SWORD))return 2;
+        if(s.isOf(Items.WOODEN_SWORD))return 1;
+        return 0;
     }
 
     private static boolean edible(ItemStack s) {

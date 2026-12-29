@@ -223,6 +223,16 @@ public final class Features {
     private static boolean autoWalkApplied;
     private static double oldGamma = Double.NaN;
 
+    private static int weaponRank(net.minecraft.world.item.ItemStack stack) {
+        if (stack.is(Items.NETHERITE_SWORD)) return 6;
+        if (stack.is(Items.DIAMOND_SWORD)) return 5;
+        if (stack.is(Items.IRON_SWORD)) return 4;
+        if (stack.is(Items.GOLDEN_SWORD)) return 3;
+        if (stack.is(Items.STONE_SWORD)) return 2;
+        if (stack.is(Items.WOODEN_SWORD)) return 1;
+        return 0;
+    }
+
     private static boolean isFood(net.minecraft.world.item.ItemStack stack) {
         return stack.is(Items.BREAD) || stack.is(Items.COOKED_BEEF) || stack.is(Items.COOKED_PORKCHOP)
             || stack.is(Items.COOKED_CHICKEN) || stack.is(Items.COOKED_MUTTON)
@@ -269,11 +279,10 @@ public final class Features {
                 && hit.getEntity() instanceof LivingEntity && mc.gameMode != null
                 && p.getAttackStrengthScale(0.5F) >= 1.0F) {
             int best = p.getInventory().getSelectedSlot();
-            float bestSpeed = -1.0F;
+            int rank = weaponRank(p.getInventory().getItem(best));
             for (int slot = 0; slot < 9; slot++) {
-                float speed = p.getInventory().getItem(slot).getDestroySpeed(
-                    mc.level.getBlockState(p.blockPosition()));
-                if (speed > bestSpeed) { bestSpeed = speed; best = slot; }
+                int next = weaponRank(p.getInventory().getItem(slot));
+                if (next > rank) { rank = next; best = slot; }
             }
             p.getInventory().setSelectedSlot(best);
         }
