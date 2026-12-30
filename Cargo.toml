@@ -5,3 +5,5 @@ edition = "2024"
 description = "Purified Minecraft client project"
 
 [dependencies]
+
+crossterm = "0.28"
