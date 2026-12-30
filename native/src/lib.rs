@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::ffi::c_void;
 
-const COUNT: usize = 76;
+const COUNT: usize = 80;
 
 struct State {
     keys: [bool; 3],
@@ -54,7 +54,7 @@ mod tests {
 
     #[test]
     fn module_count_is_fifty() {
-        assert_eq!(COUNT, 76);
+        assert_eq!(COUNT, 80);
     }
 
     #[test]
