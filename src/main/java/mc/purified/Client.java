@@ -39,5 +39,6 @@ public final class Client implements ClientModInitializer {
             ctx.drawTextWithShadow(c.textRenderer,line,6,y,0xFFB8F5D1); y+=13;
         }
         Features.draw(ctx,c);
+        PlayerOverlay.draw(ctx,c);
     }
 }
