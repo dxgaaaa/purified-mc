@@ -144,7 +144,7 @@ public final class Features {
         int y=8;
         if(Client.enabled(9)||Client.enabled(10)||Client.enabled(11)||Client.enabled(12)||Client.enabled(13)||Client.enabled(14)||Client.enabled(15)||Client.enabled(22)){
             for(Entity e:c.world.getEntities()){
-                if(e==c.player||!e.isAlive()||e.squaredDistanceTo(c.player)>64*64)continue;
+                if(e==c.player||(!e.isAlive() && !(e instanceof PlayerEntity))||e.squaredDistanceTo(c.player)>64*64)continue;
                 boolean match=Client.enabled(22)||(e instanceof PlayerEntity&&Client.enabled(9))
                     ||(e instanceof LivingEntity&&!(e instanceof PlayerEntity)&&Client.enabled(10))
                     ||(e instanceof ItemEntity&&Client.enabled(11)) || Client.enabled(12)
@@ -181,7 +181,7 @@ public final class Features {
         var matrices=context.matrixStack();
         VertexConsumer lines=context.consumers().getBuffer(RenderLayer.getLines());
         for(Entity e:c.world.getEntities()){
-            if(e==c.player||!e.isAlive()||e.squaredDistanceTo(c.player)>64*64)continue;
+            if(e==c.player||(!e.isAlive() && !(e instanceof PlayerEntity))||e.squaredDistanceTo(c.player)>64*64)continue;
             boolean match=Client.enabled(22)||(e instanceof PlayerEntity&&Client.enabled(9))
                 ||(e instanceof LivingEntity&&!(e instanceof PlayerEntity)&&Client.enabled(10))
                 ||(e instanceof ItemEntity&&Client.enabled(11))||Client.enabled(12)
