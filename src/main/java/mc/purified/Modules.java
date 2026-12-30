@@ -89,6 +89,10 @@ public final class Modules {
         new Entry("Fly", "movement", "toggle flight when the server permits it"),
         new Entry("Double Jump", "movement", "jump once more in midair"),
         new Entry("Auto Break", "player", "hold mining on the targeted block"),
+        new Entry("Compass", "qol", "show cardinal direction"),
+        new Entry("Nether Coords", "qol", "convert overworld and nether coordinates"),
+        new Entry("Chunk", "qol", "show chunk and local coordinates"),
+        new Entry("Total Speed", "qol", "show movement speed in blocks per second"),
     };
     private Modules() {}
 
@@ -129,6 +133,14 @@ public final class Modules {
             case 70 -> String.format(Locale.ROOT, "%.3f", p.getVelocity().y);
             case 71 -> String.format(Locale.ROOT, "%.2f", p.getEyeY() - p.getY());
             case 72 -> Integer.toString(c.world.getLightLevel(net.minecraft.world.LightType.BLOCK, p.getBlockPos()));
+            case 76 -> new String[]{"south","west","north","east"}[Math.floorMod((int)Math.floor(p.getYaw() / 90.0 + 0.5), 4)];
+            case 77 -> {
+                String dimension = c.world.getRegistryKey().getValue().getPath();
+                double factor = dimension.equals("the_nether") ? 8.0 : dimension.equals("overworld") ? 0.125 : 1.0;
+                yield String.format(Locale.ROOT, "%.1f %.1f", p.getX()*factor, p.getZ()*factor);
+            }
+            case 78 -> Math.floorDiv(p.getBlockX(),16)+" "+Math.floorDiv(p.getBlockZ(),16)+" ("+Math.floorMod(p.getBlockX(),16)+", "+Math.floorMod(p.getBlockZ(),16)+")";
+            case 79 -> String.format(Locale.ROOT, "%.2f b/s", p.getVelocity().length()*20.0);
             default -> null;
         };
     }
