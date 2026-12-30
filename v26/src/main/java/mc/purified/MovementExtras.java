@@ -5,14 +5,26 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Movement and mining helpers; flight respects the server's granted abilities. */
 public final class MovementExtras {
-    private static boolean wasJump, jumped, flightOwned;
+    private static boolean wasJump, jumped, flightOwned, previousFlying;
+    private static float previousSpeed;
     private MovementExtras() {}
     public static void tick(Minecraft mc) {
         var p = mc.player;
         if (p == null || mc.level == null) { wasJump=false; jumped=false; flightOwned=false; return; }
         var a = p.getAbilities();
-        if (Native.enabled(73) && a.mayfly) { a.flying=true; flightOwned=true; }
-        else if (flightOwned) { a.flying=false; flightOwned=false; }
+        if (Native.enabled(73) && a.mayfly) {
+            if (!flightOwned) {
+                previousFlying = a.flying;
+                previousSpeed = a.getFlySpeed();
+                flightOwned = true;
+            }
+            a.flying = true;
+            a.setFlySpeed(Math.min(previousSpeed * 2.0f, 1.0f));
+        } else if (flightOwned) {
+            a.flying = previousFlying && a.mayfly;
+            a.setFlySpeed(previousSpeed);
+            flightOwned = false;
+        }
         boolean jump = mc.options.keyJump.isDown();
         if (p.onGround()) jumped=false;
         if (Native.enabled(74) && !p.onGround() && !a.flying && jump && !wasJump && !jumped
