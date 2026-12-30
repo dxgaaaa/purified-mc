@@ -18,7 +18,7 @@ public final class Client implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             Features.tick(mc);
             MovementExtras.tick(mc);
-            TuiBridge.tick();
+            Bridge.tick();
             boolean pressed = Native.key(key(229), key(21), key(22));
             if (pressed && mc.level != null) {
                 if (mc.gui.screen() instanceof MenuScreen) mc.setScreenAndShow(null);
