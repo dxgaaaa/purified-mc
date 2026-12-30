@@ -31,3 +31,6 @@ tasks.register('stageNative', Copy) {
 }
 sourceSets.main.resources.srcDir(nativeDir)
 tasks.named('processResources') { dependsOn 'stageNative' }
+
+// Shared Java bridge, compiled into each version's Fabric mod.
+sourceSets.main.java.srcDir('../Bridge/src/main/java')
