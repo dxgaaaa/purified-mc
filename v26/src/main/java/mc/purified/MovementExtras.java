@@ -15,14 +15,14 @@ public final class MovementExtras {
         if (Native.enabled(73) && a.mayfly) {
             if (!flightOwned) {
                 previousFlying = a.flying;
-                previousSpeed = a.getFlySpeed();
+                previousSpeed = a.getFlyingSpeed();
                 flightOwned = true;
             }
             a.flying = true;
-            a.setFlySpeed(Math.min(previousSpeed * 2.0f, 1.0f));
+            a.setFlyingSpeed(Math.min(previousSpeed * 2.0f, 1.0f));
         } else if (flightOwned) {
             a.flying = previousFlying && a.mayfly;
-            a.setFlySpeed(previousSpeed);
+            a.setFlyingSpeed(previousSpeed);
             flightOwned = false;
         }
         boolean jump = mc.options.keyJump.isDown();
