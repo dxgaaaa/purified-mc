@@ -20,7 +20,12 @@ public final class TuiBridge {
             if (Files.exists(command)) {
                 String[] parts = Files.readString(command).trim().split(" ");
                 Files.deleteIfExists(command);
-                if (parts.length == 2) {
+                if (parts.length == 2 && parts[0].equals("esp") &&
+                    (parts[1].equals("on") || parts[1].equals("off"))) {
+                    boolean desired = parts[1].equals("on");
+                    for (int i = 9; i < 24; i++)
+                        if (Native.enabled(i) != desired) Native.toggle(i);
+                } else if (parts.length == 2) {
                     try {
                         int index = Integer.parseInt(parts[0]);
                         if (index >= 0 && index < Modules.ALL.length &&
