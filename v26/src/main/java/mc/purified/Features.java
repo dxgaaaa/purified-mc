@@ -161,7 +161,7 @@ public final class Features {
 
     private static void drawEntities(GuiGraphicsExtractor graphics, Minecraft mc) {
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (entity == mc.player || !entity.isAlive()
+            if (entity == mc.player || (!entity.isAlive() && !(entity instanceof Player))
                     || entity.distanceTo(mc.player) > ESP_RANGE || !entityMatches(entity)) continue;
             AABB box = entity.getBoundingBox();
             int color = entity instanceof Player ? 0xFF55DDEE
