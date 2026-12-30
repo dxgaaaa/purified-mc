@@ -86,6 +86,9 @@ public final class Modules {
         new Entry("Vertical Speed","qol","show vertical speed information"),
         new Entry("Eye Height","qol","show eye height information"),
         new Entry("Block Light","qol","show block light information"),
+        new Entry("Fly", "movement", "toggle flight when the server permits it"),
+        new Entry("Double Jump", "movement", "jump once more in midair"),
+        new Entry("Auto Break", "player", "hold mining on the targeted block"),
     };
     private Modules() {}
 
