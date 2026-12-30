@@ -15,6 +15,7 @@ public final class Client implements ClientModInitializer {
     @Override public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Features.tick(client);
+            MovementExtras.tick(client);
             TuiBridge.tick();
             long window=client.getWindow().getHandle();
             boolean pressed=Native.key(key(window,GLFW.GLFW_KEY_RIGHT_SHIFT),key(window,GLFW.GLFW_KEY_R),key(window,GLFW.GLFW_KEY_S));
